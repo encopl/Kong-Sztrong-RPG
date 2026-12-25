@@ -1,4 +1,5 @@
-import { evolution } from "./game";
+import { Training, Summary } from "./Journal";
+import { evolution, splitEntry } from "./game";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -73,7 +74,7 @@ function Game({ initial }: { initial: Save }) {
   const stage = evolution(p.level);
   const activities = s.entries
     .slice()
-    .sort((a, b) => b.day.localeCompare(a.day));
+    .sort((a, b) => (b.day + (b.at || "")).localeCompare(a.day + (a.at || "")));
   useEffect(() => {
     if (
       location.protocol === "file:" ||
@@ -125,18 +126,38 @@ function Game({ initial }: { initial: Save }) {
       set(v);
       show("");
       say("Zapisano na urządzeniu");
+      return true;
     } catch (e) {
       alert(e instanceof Error ? e.message : "Nie udało się zapisać");
+      return false;
     }
   }
   function record(e?: Entry) {
     const entries = s.entries.filter((x) => x !== old);
     if (e) {
-      if (entries.some((x) => x.day === e.day && x.sport === e.sport))
-        return alert(
-          "Ten rodzaj aktywności jest już zapisany w tym dniu. Edytuj sumę minut w Treningu.",
-        );
-      entries.push(e);
+      if (
+        splitEntry(e).some((item) =>
+          entries.some(
+            (x) =>
+              x.day === item.day &&
+              (!item.at || !x.at) &&
+              x.sport !== item.sport,
+          ),
+        ) &&
+        !confirm(
+          "W tym dniu są już inne wpisy. Czy podane minuty nie pokrywają się z nimi?",
+        )
+      )
+        return;
+      const parts = splitEntry(e);
+      if (
+        parts.length > 1 &&
+        !confirm(
+          "Zapisać osobne wpisy po obu stronach północy? Późniejsze zmiany każdego wpisu będą niezależne.",
+        )
+      )
+        return;
+      entries.push(...parts);
     }
     void commit({ ...s, entries });
   }
@@ -173,11 +194,15 @@ function Game({ initial }: { initial: Save }) {
     </button>
   );
   const rows = activities.map((e) => (
-    <button key={e.day + e.sport} className="panel line" onClick={() => add(e)}>
+    <button
+      key={e.day + e.sport + (e.at || "")}
+      className="panel line"
+      onClick={() => add(e)}
+    >
       <span>
-        {sports[e.sport]}
+        {e.workout?.name || sports[e.sport]}
         <small>
-          {date(e.day)} · {e.minutes} min
+          {date(e.day)} {e.at} · {e.minutes} min
         </small>
       </span>
       <PenLine size={17} />
@@ -249,12 +274,20 @@ function Game({ initial }: { initial: Save }) {
                     <div key={a}>
                       <Icon size={20} />
                       <span>{a}</span>
-                      <b>{9 + p.level}</b>
+                      <b title={"Z aktywności: +" + p.points[i]}>
+                        {9 + p.level + p.points[i]}
+                      </b>
                     </div>
                   );
                 })}
               </div>
-              {action}
+              {s.journal?.draft ? (
+                <button className="gold" onClick={() => go(1)}>
+                  Wznów trening
+                </button>
+              ) : (
+                action
+              )}
               <small className="notice" role="status">
                 {message}
               </small>
@@ -263,9 +296,11 @@ function Game({ initial }: { initial: Save }) {
         ) : (
           <section className="content sub">
             <h1>{tabs[page]}</h1>
+            {page === 1 && message && <small role="status">{message}</small>}
             {page === 1 && (
               <>
-                {action}
+                {!s.journal?.draft && action}
+                <Training s={s} now={now} commit={commit} />
                 <h2>Historia treningów</h2>
                 {rows.length ? (
                   rows
@@ -423,7 +458,7 @@ function Game({ initial }: { initial: Save }) {
                 </label>
                 <p role="status">{message}</p>
                 <small>Strefa rozliczeń · {s.zone}</small>
-                <small>Wersja 0.2.0 · Polski · Dane ręczne</small>
+                <small>Wersja 0.3.0 · Polski · Dane ręczne</small>
               </>
             )}
           </section>
@@ -474,6 +509,7 @@ function Game({ initial }: { initial: Save }) {
               <label>
                 Rodzaj
                 <select
+                  disabled={!!entry.workout}
                   value={entry.sport}
                   onChange={(e) => edit({ ...entry, sport: +e.target.value })}
                 >
@@ -496,6 +532,16 @@ function Game({ initial }: { initial: Save }) {
                 />
               </label>
               <label>
+                Początek · opcjonalnie ({s.zone})
+                <input
+                  type="time"
+                  value={entry.at || ""}
+                  onChange={(e) =>
+                    edit({ ...entry, at: e.target.value || undefined })
+                  }
+                />
+              </label>
+              <label>
                 Łączny czas w minutach
                 <input
                   type="number"
@@ -508,9 +554,10 @@ function Game({ initial }: { initial: Save }) {
                 />
               </label>
               <small>
-                Wpisz sumę dla tego sportu w wybranym dniu. Nie licz tych samych
-                minut dwa razy.
+                Bez godziny wpisz sumę dla tego sportu w dniu. Nie licz tych
+                samych minut dwa razy.
               </small>
+              {entry.workout && <Summary sets={entry.workout.sets} />}
               <button className="gold">Zapisz aktywność</button>
               {old && (
                 <button

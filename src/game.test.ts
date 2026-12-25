@@ -51,7 +51,7 @@ it("year", () =>
 it("reject duplicates", () =>
   expect(() => validate({ ...s, entries: [e, e] })).toThrow());
 it("reject corrupt data", () =>
-  expect(() => validate({ ...s, version: 2 })).toThrow());
+  expect(() => validate({ ...s, version: 3 })).toThrow());
 it("reject negative time", () =>
   expect(() => validate({ ...s, entries: [{ ...e, minutes: -1 }] })).toThrow());
 

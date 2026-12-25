@@ -1,4 +1,8 @@
-# Kong Sztrong RPG · 0.2.0
+# Kong Sztrong RPG · 0.3.0
+
+## Dziennik treningowy
+
+[Instrukcja, zrzuty, format importu i testy](docs/Faza-II.md). W zakładce Trening można rozpocząć jeden z trzech edytowalnych planów, utworzyć własny lub zapisać krótki wpis bez serii. Postępy są przechowywane lokalnie.
 
 ## Ewolucja bohatera
 

@@ -1,0 +1,143 @@
+.training {
+  margin-top: 12px;
+}
+.training .line h2 {
+  margin: 12px 0;
+}
+.training button {
+  min-width: 44px;
+}
+.training button:disabled {
+  opacity: 0.42;
+}
+.training .link {
+  color: var(--gold);
+  font-size: 14px;
+}
+.planCard,
+.watch,
+.exerciseFields,
+.pair,
+.lift {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.planCard,
+.prior,
+.watch,
+.outline {
+  padding: 10px 12px;
+  border: 1px solid #3b5140;
+  border-radius: 12px;
+  margin: 9px 0;
+  background: linear-gradient(115deg, #182b22, #101f1b);
+}
+.planCard button.start {
+  justify-content: flex-start;
+  flex: 1;
+  text-align: left;
+  font-weight: bold;
+}
+.planCard small {
+  font-weight: 400;
+  margin: 4px 0;
+}
+.exerciseFields {
+  flex: 1;
+  min-width: 0;
+}
+.exerciseFields select {
+  width: 42%;
+  font-size: 14px;
+}
+.exerciseFields input {
+  flex: 1;
+}
+.training .pair label {
+  flex: 1;
+  min-width: 0;
+  margin: 6px 0;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.toggle input {
+  width: 20px;
+  margin: 0;
+  accent-color: var(--green);
+}
+.watch {
+  position: sticky;
+  top: 6px;
+  z-index: 2;
+  justify-content: space-between;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+  padding: 2px 10px;
+  box-shadow: 0 6px 16px #09151288;
+}
+.lift {
+  font-size: 14px;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.lift strong {
+  color: var(--gold);
+  text-align: right;
+}
+.training details {
+  border-bottom: 1px solid var(--edge);
+  padding: 4px 0;
+}
+.training summary {
+  cursor: pointer;
+  line-height: 2.9;
+  color: #eadbbf;
+}
+.training summary svg {
+  vertical-align: middle;
+}
+.training .chip {
+  display: inline-flex;
+  font-size: 13px;
+  border: 1px solid #47644e;
+  border-radius: 9px;
+  padding: 6px;
+  margin: 2px;
+  color: var(--green);
+}
+.training .outline {
+  width: 100%;
+  margin-top: 20px;
+  color: var(--gold);
+}
+.training h2,
+.training span,
+.panel span {
+  overflow-wrap: anywhere;
+}
+.training code {
+  font-size: 13px;
+}
+.training small {
+  line-height: 1.55;
+}
+@media (max-width: 380px) {
+  .training .exerciseFields {
+    display: block;
+  }
+  .exerciseFields select {
+    width: 100%;
+  }
+  .exerciseFields {
+    border-bottom: 1px solid var(--edge);
+    padding: 8px 0;
+  }
+}
